@@ -9,3 +9,10 @@ export type Executor=Pool|PoolConnection;
 export async function rows<T=Record<string,unknown>>(sql:string,values:(string|number|boolean|Buffer|Date|null)[]=[],db:Executor=getPool()):Promise<T[]>{const [r]=await db.execute<RowDataPacket[]>(sql,values);return r as T[];}
 export async function run(sql:string,values:(string|number|boolean|Buffer|Date|null)[]=[],db:Executor=getPool()){const [r]=await db.execute<ResultSetHeader>(sql,values);return r;}
 export async function transaction<T>(fn:(db:PoolConnection)=>Promise<T>):Promise<T>{const db=await getPool().getConnection();try{await db.beginTransaction();const r=await fn(db);await db.commit();return r;}catch(e){await db.rollback();throw e;}finally{db.release();}}
+DB_HOST=srv2250.hstgr.io
+DB_USER=u754055129_unwritenprompt
+DB_PASSWORD=Rhghrgygm27!!
+DB_NAME=u754055129_unwritenprompt
+DB_PORT=3306
+APP_URL=https://unwritenprompt.io
+ADMIN_SETUP_TOKEN=Rhghrgygm27!!
