@@ -1,60 +1,121 @@
-# FramePrompt
+# UnwritenPrompt — Hostinger / Next.js
 
-A dark, responsive visual prompt workspace with image/video references, private saved prompts, a curated gallery, and administrator controls.
+A visual prompt studio with image/video frame analysis, private saved prompts, text export, a curated gallery, and an administrator dashboard. This version uses standard Next.js, Node.js, and MySQL. It replaces the original Vinext/Cloudflare project.
 
-## Upload to GitHub
+## Upload to your GitHub repository
 
-1. Extract this ZIP.
-2. Create a new GitHub repository.
-3. Upload the contents of the `frameprompt` folder (including hidden files), or open that folder in VS Code and publish it with Git.
-4. Keep API keys and real environment files out of GitHub. `.env.example` contains only placeholders.
+1. Extract this ZIP into a new folder.
+2. Replace the old source files in your GitHub checkout with these files. Keep your checkout's `.git` folder. Remove the old `vite.config.ts`, `wrangler.jsonc`, `cloudflare-env.d.ts`, `drizzle.config.ts`, `.openai` folder and old build output if they are present.
+3. Commit and push. Upload the contents of the extracted folder, so `package.json` is at the repository root.
+4. Never upload a real `.env` file. `.env.example` has empty credential placeholders.
 
-## Stack
+## Hostinger deployment
 
-React 19, TypeScript, Vinext, Cloudflare Workers, D1, R2, and OpenAI Responses API.
+Use a Hostinger Node.js application with MySQL database support. In hPanel, connect the GitHub repository and use:
 
-## Setup
+| Setting | Value |
+| --- | --- |
+| Framework preset | Next.js |
+| Root directory | Repository root (leave blank if the panel permits) |
+| Node.js version | 22 or 24 |
+| Package manager | pnpm |
+| Install command, if editable | `pnpm install --frozen-lockfile` |
+| Build command | `pnpm build` |
+| Start command, if editable | `pnpm start` |
+| Build output, if requested | `.next` |
 
-Requires Node.js 22.13.0 or newer and pnpm.
+The Next.js config produces `.next/standalone/server.js`. The `start` script copies public/static assets into that folder and starts the standalone server on the port provided by the host. If the panel runs the standalone server automatically, leave its default Next.js start settings.
 
-```sh
+### 1. Create and initialize the database
+
+In hPanel open **Websites → Dashboard → Databases → Management** and create a MySQL database and user. Copy the full database name and username exactly, including any prefix.
+
+Open that database in phpMyAdmin, choose **Import**, and upload `db/schema.sql`. Import it before signing in or creating your administrator account. Do not import into a database used by another application.
+
+Alternatively, with Node.js shell access and the database environment variables configured, run `pnpm db:setup`.
+
+### 2. Set environment variables in hPanel
+
+| Variable | What to enter |
+| --- | --- |
+| `APP_URL` | The exact HTTPS address you are using, e.g. `https://unwritenprompt.io`. Use the temporary hosting URL while testing, then update this after connecting your domain. |
+| `DB_HOST` | Database host shown by Hostinger, usually `localhost`. |
+| `DB_PORT` | `3306`, unless your database panel specifies another port. |
+| `DB_NAME` | Full database name. |
+| `DB_USER` | Full database username. |
+| `DB_PASSWORD` | Database password. |
+| `DB_SSL` | `false` for the usual local Hostinger database; use `true` if your database requires a trusted TLS connection. |
+| `OPENAI_API_KEY` | Your OpenAI project API key. Keep it server-side. |
+| `OPENAI_MODEL` | `gpt-4.1-mini`, or another Responses API model with image input supported by your API project. |
+| `ADMIN_SETUP_TOKEN` | A private random token of at least 32 characters, generated below. |
+
+Generate the administrator setup token in your VS Code terminal:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Copy the result into `ADMIN_SETUP_TOKEN`. Redeploy/restart after changing environment variables. Do not put secrets in variables prefixed with `NEXT_PUBLIC_`.
+
+### 3. Create the first administrator
+
+Visit `https://YOUR-ACTUAL-SITE/setup`. Enter your email, a password of 12–128 characters, and the private setup token. This creates the first administrator and signs you in. If you previously registered that email, setup replaces that account's password and upgrades it.
+
+Setup runs once and is then locked in the database. Remove `ADMIN_SETUP_TOKEN` from hosting variables and redeploy after setup is complete.
+
+Ordinary users register at `/signin`. Passwords use salted scrypt hashes, and sessions use opaque tokens stored as hashes in MySQL, with HttpOnly secure cookies in production. The administrator can publish/feature prompts, change member quotas, and suspend accounts. Suspension revokes existing sessions. There is no email verification or password reset flow in this release; keep your administrator password safely.
+
+## Local development in VS Code
+
+Install Node.js 22.13 or newer and pnpm 11.25.0. Enable Corepack if pnpm is not installed:
+
+```bash
 corepack enable
+corepack prepare pnpm@11.25.0 --activate
 pnpm install --frozen-lockfile
+```
+
+Copy `.env.example` to `.env`, fill in the database credentials, and set `APP_URL=http://localhost:3000`. Initialize a dedicated local MySQL database with `pnpm db:setup`, then run:
+
+```bash
 pnpm dev
 ```
 
-Copy `.env.example` to `.env` for local configuration. Set `OPENAI_API_KEY` securely and set `ADMIN_EMAILS` to a comma-separated list of authorized administrator emails. `OPENAI_MODEL` defaults to `gpt-4.1-mini`.
+Open `http://localhost:3000`. For a local production check, run `pnpm build` then `pnpm start`. Production uses secure cookies; use HTTPS to test authenticated production sessions in a browser.
 
-## Build and database
+## Workflow and storage
 
-```sh
+- Choose an image or a video under 50 MB. Videos are limited to two minutes.
+- The browser resizes images to a maximum edge of 1400 pixels and samples five JPEG frames from videos. It does not send the original video or analyze audio.
+- Generation sends reference frames and optional creative direction to the OpenAI Responses API. A real API key and sufficient API billing/access are required.
+- Saved prompts and the first JPEG reference frame are stored in MySQL. The original video is not archived.
+- Prompts remain private until an administrator publishes them to the signed-in gallery.
+- Daily generation limits reset at 00:00 UTC. Reserved attempts, including provider failures, count toward the quota. Reservations are atomic so simultaneous requests cannot exceed a member's limit.
+- Views show the latest 200 prompts/members and the latest 100 activity events; dashboard totals count all records.
+- Existing accounts, prompts and media in the original Cloudflare version are not migrated by this package.
+
+## Validation
+
+```bash
+pnpm typecheck
+pnpm test
 pnpm build
-pnpm exec tsc --noEmit
 ```
 
-Declare D1 as `DB` and R2 as `BUCKET`. Schema is in `db/schema.ts`; the initial migration is `drizzle/0000_conscious_star_brand.sql`. Apply migrations once to the target database before using saved records. For local database initialization after building:
+The integration test requires a local MySQL/MariaDB server and a database user allowed to create/drop a disposable test database. It creates a uniquely named `unwriten_test_...` database, starts the production server, and removes the test database afterward. It substitutes a deterministic test AI response without making a paid API call:
 
-```sh
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_conscious_star_brand.sql
+```bash
+MYSQL_TEST_HOST=127.0.0.1 MYSQL_TEST_PORT=3306 MYSQL_TEST_USER=YOUR_TEST_USER MYSQL_TEST_PASSWORD=YOUR_TEST_PASSWORD pnpm test:integration
 ```
 
-## Hosting and authentication
+Validated with Node.js 24 and MariaDB 10.11: production build/assets, registration/login/logout, CSRF rejection, one-time admin setup, private CRUD/media permissions, gallery publication, quota concurrency, failed provider handling, suspension/session revocation, and authentication rate limits. A live OpenAI request and an actual Hostinger deployment still need your account credentials and hosting environment.
 
-The existing published version uses ChatGPT Sites authentication. Its sign-in URLs and trusted identity headers are supplied by the Sites platform. GitHub stores the source; GitHub Pages does not run this server backend. Deploy through Sites for the existing authentication integration. Hosting elsewhere requires adapting authentication to a verified server-side provider and provisioning Cloudflare storage. Never trust public client-supplied identity headers.
+## Troubleshooting
 
-The exported hosting manifest has no project ID, so it is not linked to the original private deployment.
-
-## Current status
-
-Build and TypeScript checks passed for the source version exported here. Live AI calls have not been tested because no API key is configured. Administrator permissions require an email allowlist. Browser/WebMCP validation was unavailable. Gallery records are not seeded with mock data.
-
-Video input samples five visual frames; it does not analyze audio. Uploaded references are converted to JPEG frames before AI analysis.
-
-## Source layout
-
-- `app/studio.tsx`: interactive workspace
-- `app/globals.css`: responsive theme
-- `app/api/studio/route.ts`: authenticated data, generation, and administration endpoints
-- `app/chatgpt-auth.ts`: platform authentication helpers
-- `db/` and `drizzle/`: schema and migrations
-- `build/` and `scripts/`: build and runtime support
+- **Framework preset:** Choose **Next.js** for this package.
+- **Database setup error:** Check the full database name/user, password/host, and that `db/schema.sql` was imported.
+- **Invalid request origin:** `APP_URL` must match the exact scheme and hostname in your browser; `www` and non-`www` differ. Restart after changing it.
+- **AI setup required:** Add `OPENAI_API_KEY` to the hosting environment and restart.
+- **AI provider error:** Check API billing, key permissions, and model access.
+- **Administrator setup disabled:** Configure a private `ADMIN_SETUP_TOKEN` of at least 32 characters before first setup.
+- **Standalone build missing:** Run the build command before the start command.

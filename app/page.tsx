@@ -1,4 +1,4 @@
-import Studio from "./studio";
-import {getChatGPTUser} from "./chatgpt-auth";
-export const dynamic="force-dynamic";
-export default async function Page(){const user=await getChatGPTUser();return <Studio signedIn={!!user}/>;}
+import Studio from './studio';
+import {currentUser} from '../lib/auth';
+export const dynamic='force-dynamic';
+export default async function Page(){let signedIn=false;try{signedIn=!!(await currentUser());}catch{}return <Studio signedIn={signedIn}/>;}
