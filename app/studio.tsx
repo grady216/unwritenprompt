@@ -2,8 +2,14 @@
 import {useEffect,useRef,useState} from "react";
 import {Aperture,Grid2X2,Bookmark,Shield,Upload,ImageIcon,Film,Sparkles,Copy,Download,Plus,Search,Check,X,ArrowUpRight,SlidersHorizontal,LogOut,FileText,Trash2,Star,Globe,Activity,Users,Settings2} from "lucide-react";
 type Prompt={id:string;title:string;content:string;category:string;media?:string;published:number;featured:number;created:string};
-export default function Studio({signedIn}:{signedIn:boolean}){
-const [view,setView]=useState("studio"),[data,setData]=useState<any>({prompts:[],all:[],logs:[],users:[]}),[query,setQuery]=useState(""),[category,setCategory]=useState("All"),[file,setFile]=useState<File|null>(null),[preview,setPreview]=useState(""),[notes,setNotes]=useState(""),[output,setOutput]=useState(""),[busy,setBusy]=useState(false),[toast,setToast]=useState(""),[error,setError]=useState(""),[editing,setEditing]=useState<any>(null),[adminTab,setAdminTab]=useState("prompts");const input=useRef<HTMLInputElement>(null);
+export default function Studio({
+  signedIn,
+  initialView = "studio"
+}: {
+  signedIn: boolean;
+  initialView?: string;
+}) {
+const [view,setView]=useState(initialView),[data,setData]=useState<any>({prompts:[],all:[],logs:[],users:[]}),[query,setQuery]=useState(""),[category,setCategory]=useState("All"),[file,setFile]=useState<File|null>(null),[preview,setPreview]=useState(""),[notes,setNotes]=useState(""),[output,setOutput]=useState(""),[busy,setBusy]=useState(false),[toast,setToast]=useState(""),[error,setError]=useState(""),[editing,setEditing]=useState<any>(null),[adminTab,setAdminTab]=useState("prompts");const input=useRef<HTMLInputElement>(null);
 async function load(v=view){if(!signedIn)return;try{const r=await fetch(`/api/studio?type=${v==="gallery"?"gallery":"saved"}`);const d:any=await r.json();if(!r.ok)throw new Error(d.error);setData(d);}catch(e:any){setError(e.message);}}
 useEffect(()=>{load(view);setQuery("");setCategory("All");},[view]);useEffect(()=>{if(toast){const t=setTimeout(()=>setToast(""),3200);return()=>clearTimeout(t)}},[toast]);useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview)},[preview]);
 async function logout(){try{const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"})});if(!r.ok)throw Error("Sign out failed. Try again.");window.location.href="/";}catch(e:any){setError(e.message)}}
