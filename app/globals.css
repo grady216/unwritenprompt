@@ -159,3 +159,13 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
  .cards-list .prompt-card{grid-template-columns:100px 1fr}
  .cards-list .card-media,.cards-list .card-noimage{min-height:125px}
 }
+
+/* Keep prompt cards aligned when titles/descriptions have different lengths */
+@media(min-width:851px){
+.cards:not(.cards-list) .prompt-card{display:flex;flex-direction:column;height:100%}
+.cards:not(.cards-list) .card-body{display:flex;flex-direction:column;flex:1}
+.cards:not(.cards-list) .card-body h2{min-height:50px}
+.cards:not(.cards-list) .card-body>p{min-height:66px}
+.cards:not(.cards-list) .card-actions{margin-top:auto}
+.cards:not(.cards-list) .admin-actions{margin-top:0}
+}
