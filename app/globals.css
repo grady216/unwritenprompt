@@ -122,3 +122,40 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .account-modal .account-password h3{margin:14px 18px 0}
   .account-modal .account-save-actions{padding:4px 18px 18px}
 }
+
+/* Prompt card view controls */
+.view-switcher{display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:8px;padding:4px;background:#11170f}
+.view-switcher button{width:34px;height:34px;display:grid;place-items:center;border-radius:6px;color:var(--muted)}
+.view-switcher button.active{background:#26351d;color:var(--lime)}
+.cards-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cards-grid .card-media,.cards-grid .card-noimage{height:135px}
+.cards-grid .card-body{padding:15px}
+.cards-grid .card-body h2{font-size:15px}
+.cards-medium{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cards-list{grid-template-columns:1fr;gap:12px}
+.cards-list .prompt-card{display:grid;grid-template-columns:220px 1fr}
+.cards-list .card-media,.cards-list .card-noimage{height:100%;min-height:165px}
+@media(max-width:1150px){.cards-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){
+ .view-switcher{order:3}
+ .cards-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .cards-medium{grid-template-columns:1fr}
+ .cards-list .prompt-card{grid-template-columns:125px 1fr}
+ .cards-list .card-media,.cards-list .card-noimage{min-height:145px}
+ .cards-list .card-body{padding:14px}
+ .cards-list .card-body h2{font-size:15px;margin:8px 0 5px}
+ .cards-list .card-body>p{-webkit-line-clamp:2}
+}
+@media(max-width:560px){
+ .view-switcher{margin-left:0}
+ .cards-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .cards-grid .card-media,.cards-grid .card-noimage{height:105px}
+ .cards-grid .card-body{padding:11px}
+ .cards-grid .card-meta{font-size:8px}
+ .cards-grid .card-body h2{font-size:13px;margin:9px 0 5px}
+ .cards-grid .card-body>p{font-size:11px;-webkit-line-clamp:2}
+ .cards-grid .card-actions{gap:6px;margin-top:10px;padding-top:9px}
+ .cards-grid .card-actions button{font-size:11px}
+ .cards-list .prompt-card{grid-template-columns:100px 1fr}
+ .cards-list .card-media,.cards-list .card-noimage{min-height:125px}
+}
