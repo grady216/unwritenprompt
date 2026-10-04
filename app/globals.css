@@ -30,3 +30,5 @@ aside .brand{font-size:18px;gap:8px;padding:0 4px}.brandmark{flex-shrink:0}.mobi
 .avatar-choice:hover{transform:translateY(-2px);border-color:#718562!important}
 .avatar-choice.selected{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(190,255,112,.18)!important}
 .avatar-theme-0{background:#263323!important}.avatar-theme-1{background:#24333a!important}.avatar-theme-2{background:#3a2d25!important}.avatar-theme-3{background:#33283b!important}.avatar-theme-4{background:#24362f!important}.avatar-theme-5{background:#3a3523!important}.avatar-theme-6{background:#2e3040!important}.avatar-theme-7{background:#3b2929!important}
+
+.share-modal{max-width:520px}.share-options{display:grid;gap:12px;padding:22px 28px 28px}.share-option{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border:1px solid var(--border);border-radius:10px;background:#111811;transition:.15s}.share-option:hover{border-color:var(--accent);background:#172116}.share-option svg{color:var(--accent);flex-shrink:0}.share-option span{display:grid;gap:4px}.share-option strong{font-size:14px}.share-option small{font-size:12px;color:var(--muted);line-height:1.45}
