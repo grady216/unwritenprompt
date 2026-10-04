@@ -1,2 +1,5 @@
-import AuthForm from '../auth-form';
-export default function Page(){return <AuthForm setup/>}
+import {redirect} from 'next/navigation';
+
+export default function Page(){
+  redirect('/');
+}
