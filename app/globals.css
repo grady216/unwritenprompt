@@ -289,3 +289,31 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .auth-page .auth-brand-logo img{width:30px!important;height:30px!important}
   .auth-page .auth-brand-logo span{font-size:15px!important}
 }
+
+
+/* Mobile auth brand: force above the panel and override compact page flow */
+@media(max-width:560px){
+  .auth-page{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:8px!important;
+  }
+  .auth-page .auth-brand-logo{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    width:max-content!important;
+    height:34px!important;
+    flex:0 0 34px!important;
+    margin:0 auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:7px!important;
+  }
+  .auth-page .auth-brand-logo img{display:block!important;width:30px!important;height:30px!important}
+  .auth-page .auth-brand-logo span{display:inline!important;font-size:15px!important;line-height:1!important}
+  .auth-page .auth-panel{width:100%!important;margin:0!important}
+}
