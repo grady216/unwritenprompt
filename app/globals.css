@@ -317,3 +317,16 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .auth-page .auth-brand-logo span{display:inline!important;font-size:15px!important;line-height:1!important}
   .auth-page .auth-panel{width:100%!important;margin:0!important}
 }
+
+
+/* Slightly larger mobile auth branding while keeping layout compact */
+@media(max-width:560px){
+  .auth-page .auth-brand-logo{
+    height:42px!important;
+    flex-basis:42px!important;
+    gap:8px!important;
+    margin-bottom:2px!important;
+  }
+  .auth-page .auth-brand-logo img{width:38px!important;height:38px!important}
+  .auth-page .auth-brand-logo span{font-size:17px!important}
+}
