@@ -49,3 +49,6 @@ aside .brand-logo img{flex:0 0 130px}
 aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;color:var(--lime);font-family:Georgia,serif;font-size:19px;font-style:italic;font-weight:600;line-height:1.15}
 @media(max-width:850px){aside .brand-logo{height:42px;overflow:hidden}aside .brand-logo-name{display:none}}
 @media(min-width:851px){.sidebar-collapsed .brand-logo{height:42px;overflow:hidden}.sidebar-collapsed .brand-logo-name{display:none}}
+
+/* Slightly larger sidebar brand wordmark */
+@media(min-width:851px){aside .brand-logo-name{font-size:23px;letter-spacing:-.3px}}
