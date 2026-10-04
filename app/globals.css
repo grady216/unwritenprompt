@@ -99,3 +99,9 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   aside .account>a:not(.avatar-button),
   aside .account>button:not(.avatar-button){display:none!important}
 }
+
+/* Restore the selected avatar glyph in the mobile account button. The tablet rule sets .account to font-size:0. */
+@media(max-width:560px){
+  aside .account .avatar-button{font-size:18px!important;line-height:1!important;overflow:hidden}
+  aside .account .avatar-button img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+}
