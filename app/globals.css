@@ -374,3 +374,13 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .cards-grid:not(.cards-medium) .card-actions button{font-size:10px!important}
   .cards-grid:not(.cards-medium) .admin-actions{margin-top:5px!important;padding-top:6px!important}
 }
+
+
+/* Mobile Medium/Card view: one full-width card per row */
+@media(max-width:560px){
+  .cards-medium{grid-template-columns:1fr!important;gap:12px!important}
+  .cards-medium .card-media,.cards-medium .card-noimage{height:150px!important;min-height:150px!important}
+  .cards-medium .card-body{min-height:190px!important;padding:14px!important}
+  .cards-medium .card-body h2{font-size:15px!important;min-height:auto!important}
+  .cards-medium .card-body>p{font-size:12px!important;min-height:auto!important}
+}
