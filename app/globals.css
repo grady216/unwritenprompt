@@ -18,3 +18,5 @@ aside .brand{font-size:18px;gap:8px;padding:0 4px}.brandmark{flex-shrink:0}.mobi
 .account-avatar-editor>div:last-child>strong{width:100%;font-size:13px}
 .account-avatar-editor .avatar-upload{display:inline-flex!important;width:auto!important;align-items:center;justify-content:center;padding:9px 14px!important;margin:0!important;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px!important;font-weight:600}
 .account-avatar-editor .avatar-remove{font-size:12px;color:var(--muted);padding:9px 10px}
+
+.account-avatar-editor{display:block}.avatar-suggestions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.avatar-choice{width:46px;height:46px;border:1px solid var(--border);cursor:pointer;transition:.15s}.avatar-choice:hover,.avatar-choice.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(190,255,112,.12)}
