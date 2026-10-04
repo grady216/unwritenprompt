@@ -360,3 +360,17 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .cards-grid .card-actions button{font-size:11px!important}
   .cards-grid .admin-actions{margin-top:7px!important;padding-top:8px!important}
 }
+
+
+/* Mobile view distinction: Grid/Card is denser; Medium remains the larger card option */
+@media(max-width:560px){
+  .cards-grid:not(.cards-medium) .card-media,
+  .cards-grid:not(.cards-medium) .card-noimage{height:72px!important;min-height:72px!important}
+  .cards-grid:not(.cards-medium) .card-body{padding:9px!important;min-height:172px!important}
+  .cards-grid:not(.cards-medium) .card-meta{font-size:7px!important;min-height:14px!important}
+  .cards-grid:not(.cards-medium) .card-body h2{font-size:12px!important;min-height:30px!important;margin:5px 0 4px!important}
+  .cards-grid:not(.cards-medium) .card-body>p{font-size:10px!important;min-height:28px!important}
+  .cards-grid:not(.cards-medium) .card-actions{padding-top:7px!important}
+  .cards-grid:not(.cards-medium) .card-actions button{font-size:10px!important}
+  .cards-grid:not(.cards-medium) .admin-actions{margin-top:5px!important;padding-top:6px!important}
+}
