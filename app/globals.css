@@ -234,3 +234,24 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   aside:has(.account a[href="/signin"]) nav .nav{flex:1 1 33.333%!important;width:33.333%!important;max-width:none!important}
   aside:has(.account a[href="/signin"]) .sidebar-bottom{display:none!important}
 }
+
+
+/* Compact authentication layout on phones */
+@media(max-width:560px){
+  .auth-page{padding:18px 16px!important;min-height:100dvh!important}
+  .auth-page .auth-brand-logo{margin-bottom:14px!important}
+  .auth-panel{padding:24px 20px!important;border-radius:14px!important}
+  .auth-panel .eyebrow{margin-bottom:10px!important}
+  .auth-panel h1{font-size:34px!important;line-height:1.05!important;margin-bottom:12px!important}
+  .auth-panel>p{font-size:15px!important;line-height:1.45!important;margin-bottom:16px!important}
+  .auth-panel .tabs{margin-bottom:14px!important}
+  .auth-panel .tabs button{padding:10px 8px!important}
+  .google-auth-button{min-height:48px!important;margin:14px 0 10px!important}
+  .auth-divider{margin-bottom:12px!important}
+  .auth-panel form{gap:12px!important}
+  .auth-panel form label{gap:6px!important}
+  .auth-panel form input{min-height:48px!important;padding:10px 12px!important}
+  .auth-panel form label small{margin-top:0!important}
+  .auth-panel form .primary{min-height:48px!important;margin-top:2px!important}
+  .auth-panel .back-link{margin-top:18px!important}
+}
