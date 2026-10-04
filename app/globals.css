@@ -87,3 +87,15 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   aside .nav .new{display:none!important}
   .sidebar-bottom{display:none}
 }
+
+/* Keep account/profile access visible in the mobile bottom navigation */
+@media(max-width:560px){
+  aside .sidebar-bottom{display:flex!important;flex:1;margin:0;align-items:stretch}
+  aside .sidebar-bottom .quota,
+  aside .sidebar-bottom>button.nav{display:none!important}
+  aside .account{display:flex!important;border:0;margin:0;padding:0;width:100%;height:56px;align-items:center;justify-content:center}
+  aside .account .avatar-button{display:grid!important;width:28px;height:28px;min-width:28px;margin:0 auto;color:var(--lime)}
+  aside .account .account-profile,
+  aside .account>a:not(.avatar-button),
+  aside .account>button:not(.avatar-button){display:none!important}
+}
