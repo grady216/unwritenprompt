@@ -40,3 +40,5 @@ aside .brand-logo img{display:block;width:245px;height:130px;object-fit:contain;
 @media(min-width:851px) and (max-width:1150px){aside .brand-logo img{width:215px}}
 @media(max-width:850px){aside .brand-logo{height:42px;padding:0;justify-content:center}aside .brand-logo img{width:54px;height:42px;object-fit:cover;object-position:top center}}
 @media(min-width:851px){.sidebar-collapsed .brand-logo{height:42px;padding:0;justify-content:center}.sidebar-collapsed .brand-logo img{width:54px;height:42px;object-fit:cover;object-position:top center}}
+
+.brand-logo{flex-direction:column;align-items:flex-start;gap:2px}.brand-logo-name{display:block;width:100%;text-align:center;font-family:Georgia,serif;font-size:20px;font-style:italic;font-weight:600;letter-spacing:-.4px;line-height:1;color:var(--lime);text-shadow:0 0 10px #c6f77a22}@media(max-width:850px){.brand-logo-name{display:none}}@media(min-width:851px){.sidebar-collapsed .brand-logo-name{display:none}}
