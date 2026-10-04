@@ -226,3 +226,11 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   aside .account{height:60px!important}
   .toast{bottom:88px}
 }
+
+
+/* Signed-out landing page mobile nav: three equal tabs */
+@media(max-width:560px){
+  aside:has(.account a[href="/signin"]) nav{flex:1 1 100%!important;width:100%!important}
+  aside:has(.account a[href="/signin"]) nav .nav{flex:1 1 33.333%!important;width:33.333%!important;max-width:none!important}
+  aside:has(.account a[href="/signin"]) .sidebar-bottom{display:none!important}
+}
