@@ -35,8 +35,8 @@ aside .brand{font-size:18px;gap:8px;padding:0 4px}.brandmark{flex-shrink:0}.mobi
 
 
 /* Sidebar brand image */
-aside .brand-logo{height:92px;padding:0 8px;justify-content:flex-start;overflow:hidden}
-aside .brand-logo img{display:block;width:205px;height:92px;object-fit:contain;object-position:left center;filter:brightness(1.28) contrast(1.04)}
-@media(min-width:851px) and (max-width:1150px){aside .brand-logo img{width:184px}}
+aside .brand-logo{height:130px;padding:0;justify-content:flex-start;overflow:hidden}
+aside .brand-logo img{display:block;width:245px;height:130px;object-fit:contain;object-position:left center;filter:brightness(1.28) contrast(1.04)}
+@media(min-width:851px) and (max-width:1150px){aside .brand-logo img{width:215px}}
 @media(max-width:850px){aside .brand-logo{height:42px;padding:0;justify-content:center}aside .brand-logo img{width:54px;height:42px;object-fit:cover;object-position:top center}}
 @media(min-width:851px){.sidebar-collapsed .brand-logo{height:42px;padding:0;justify-content:center}.sidebar-collapsed .brand-logo img{width:54px;height:42px;object-fit:cover;object-position:top center}}
