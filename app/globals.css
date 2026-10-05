@@ -399,3 +399,10 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .cards-list .card-actions button{font-size:10px!important}
   .cards-list .admin-actions{margin-top:5px!important;padding-top:6px!important}
 }
+
+
+/* Keep View and delete action comfortably separated on mobile cards */
+@media(max-width:560px){
+  .prompt-card .card-actions{column-gap:10px!important}
+  .prompt-card .card-actions button:last-child{margin-left:5px!important}
+}
