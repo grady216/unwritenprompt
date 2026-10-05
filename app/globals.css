@@ -494,3 +494,26 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
     white-space:nowrap!important;
   }
 }
+
+
+/* Mobile Grid view: keep its original action layout; Medium/List use the inline publish row */
+@media(max-width:560px){
+  .cards-grid .card-actions{
+    display:flex!important;
+    flex-flow:row wrap!important;
+    align-items:center!important;
+    column-gap:10px!important;
+    row-gap:7px!important;
+  }
+  .cards-grid .card-actions .action-spacer{display:block!important;flex:1 1 auto!important}
+  .cards-grid .card-actions .action-publish{
+    flex:0 0 100%!important;
+    width:100%!important;
+    margin:0!important;
+    padding-top:7px!important;
+    border-top:1px solid var(--border)!important;
+    justify-content:flex-start!important;
+  }
+  .cards-grid .card-actions .action-view{margin-left:auto!important}
+  .cards-grid .card-actions .action-delete{margin-left:5px!important}
+}
