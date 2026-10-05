@@ -517,3 +517,50 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .cards-grid .card-actions .action-view{margin-left:auto!important}
   .cards-grid .card-actions .action-delete{margin-left:5px!important}
 }
+
+
+/* Mobile Grid view: exact two-row action layout — Copy | View | Delete, then Publish */
+@media(max-width:560px){
+  .cards-grid .card-actions{
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr) auto auto!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    column-gap:12px!important;
+    row-gap:7px!important;
+    width:100%!important;
+  }
+  .cards-grid .card-actions .action-copy{
+    grid-column:1!important;
+    grid-row:1!important;
+    margin:0!important;
+    white-space:nowrap!important;
+  }
+  .cards-grid .card-actions .action-spacer{
+    display:block!important;
+    grid-column:2!important;
+    grid-row:1!important;
+    min-width:0!important;
+  }
+  .cards-grid .card-actions .action-view{
+    grid-column:3!important;
+    grid-row:1!important;
+    margin:0!important;
+    white-space:nowrap!important;
+  }
+  .cards-grid .card-actions .action-delete{
+    grid-column:4!important;
+    grid-row:1!important;
+    margin:0!important;
+  }
+  .cards-grid .card-actions .action-publish{
+    grid-column:1 / -1!important;
+    grid-row:2!important;
+    width:100%!important;
+    margin:0!important;
+    padding-top:7px!important;
+    border-top:1px solid var(--border)!important;
+    justify-content:flex-start!important;
+    white-space:nowrap!important;
+  }
+}
