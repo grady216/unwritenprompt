@@ -406,3 +406,30 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .prompt-card .card-actions{column-gap:10px!important}
   .prompt-card .card-actions button:last-child{margin-left:5px!important}
 }
+
+
+/* Mobile admin action row: Copy | Publish/Unpublish | View | Delete */
+@media(max-width:560px){
+  .cards-medium .card-actions,
+  .cards-list .card-actions{
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr) auto auto!important;
+    align-items:center!important;
+    column-gap:10px!important;
+    width:100%!important;
+  }
+  .cards-medium .card-actions .inline-publish,
+  .cards-list .card-actions .inline-publish{
+    justify-self:start!important;
+    white-space:nowrap!important;
+  }
+  .cards-medium .card-actions button:nth-last-child(2),
+  .cards-list .card-actions button:nth-last-child(2){justify-self:end!important}
+  .cards-medium .card-actions button:last-child,
+  .cards-list .card-actions button:last-child{
+    justify-self:end!important;
+    margin-left:0!important;
+  }
+  .cards-medium .card-actions button,
+  .cards-list .card-actions button{padding-left:0!important;padding-right:0!important}
+}
