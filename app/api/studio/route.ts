@@ -1,13 +1,20 @@
 import {randomUUID} from 'node:crypto';
 import {rows,run,transaction} from '../../../lib/database';
-import {requireUser} from '../../../lib/auth';
+import {currentUser,requireUser} from '../../../lib/auth';
 import {checkOrigin,readJson,errorResponse,HttpError} from '../../../lib/security';
 export const runtime='nodejs';
 const fields='id,owner,title,content,category,media,published,featured,created';
 const identifier=(value:unknown)=>{if(typeof value!=='string'||!/^[a-f0-9-]{36}$/i.test(value))throw new HttpError('Invalid identifier.');return value};
 function text(value:unknown,max:number,fallback=''){if(value===undefined)return fallback;if(typeof value!=='string'||value.length>max)throw new HttpError(`Enter text up to ${max} characters.`);return value.trim()}
 const log=(owner:string,action:string,status='success')=>run('INSERT INTO activity(id,owner,action,status) VALUES(?,?,?,?)',[randomUUID(),owner,action,status]);
-export async function GET(request:Request){try{const u=await requireUser(),url=new URL(request.url),type=url.searchParams.get('type')||'saved';
+export async function GET(request:Request){try{const url=new URL(request.url),type=url.searchParams.get('type')||'saved',visitor=await currentUser();
+if(!visitor){
+if(type==='gallery'){const prompts=await rows('SELECT id,title,content,category,media,published,featured,created FROM prompts WHERE published=1 ORDER BY featured DESC,created DESC LIMIT 4');return Response.json({prompts,preview:true},{headers:{'Cache-Control':'private, no-store'}});}
+if(type==='media'){const id=identifier(url.searchParams.get('id'));const [p]=await rows<{media_data:Buffer}>("SELECT media_data FROM (SELECT media,media_data FROM prompts WHERE published=1 ORDER BY featured DESC,created DESC LIMIT 4) preview WHERE BINARY media=BINARY ?",[id]);if(!p?.media_data)return new Response(null,{status:404});return new Response(new Uint8Array(p.media_data),{headers:{'Content-Type':'image/webp','X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}});}
+throw new HttpError('Sign in to continue.',401);
+}
+if(visitor.banned)throw new HttpError('This account has been suspended.',403);
+const u=visitor;
 if(type==='media'){const id=identifier(url.searchParams.get('id'));const [p]=await rows<{media_data:Buffer}>("SELECT media_data FROM prompts WHERE BINARY media=BINARY ? AND (BINARY owner=BINARY ? OR published=1 OR ?)",[id,u.id,u.role==='admin'?1:0]);if(!p?.media_data)return new Response(null,{status:404});return new Response(new Uint8Array(p.media_data),{headers:{'Content-Type':'image/webp','X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}});}
 if(!['saved','gallery'].includes(type))throw new HttpError('Invalid view.');
 const prompts=type==='gallery'?await rows(`SELECT ${fields} FROM prompts WHERE published=1 ORDER BY featured DESC,created DESC LIMIT 200`):await rows(`SELECT ${fields} FROM prompts p WHERE BINARY p.owner=BINARY ? AND NOT EXISTS (SELECT 1 FROM activity a WHERE BINARY a.owner=BINARY ? AND BINARY a.action=BINARY CONCAT('library_removed:',p.id)) ORDER BY p.created DESC LIMIT 200`,[u.id,u.id]);
