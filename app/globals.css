@@ -433,3 +433,38 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .cards-medium .card-actions button,
   .cards-list .card-actions button{padding-left:0!important;padding-right:0!important}
 }
+
+
+/* Force mobile Medium/List admin actions into one row */
+@media(max-width:560px){
+  .cards-medium .card-actions,
+  .cards-list .card-actions{
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+    gap:8px!important;
+    width:100%!important;
+  }
+  .cards-medium .card-actions .action-copy,
+  .cards-list .card-actions .action-copy{
+    margin-right:0!important;
+    flex:0 0 auto!important;
+  }
+  .cards-medium .card-actions .action-publish,
+  .cards-list .card-actions .action-publish{
+    margin:0!important;
+    width:auto!important;
+    flex:0 1 auto!important;
+    white-space:nowrap!important;
+  }
+  .cards-medium .card-actions .action-view,
+  .cards-list .card-actions .action-view{
+    margin-left:auto!important;
+    flex:0 0 auto!important;
+  }
+  .cards-medium .card-actions .action-delete,
+  .cards-list .card-actions .action-delete{
+    margin-left:6px!important;
+    flex:0 0 auto!important;
+  }
+}
