@@ -384,3 +384,18 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
   .cards-medium .card-body h2{font-size:15px!important;min-height:auto!important}
   .cards-medium .card-body>p{font-size:12px!important;min-height:auto!important}
 }
+
+
+/* Mobile list view: smaller, denser rows */
+@media(max-width:560px){
+  .cards-list{gap:8px!important}
+  .cards-list .prompt-card{grid-template-columns:72px 1fr!important;min-height:0!important}
+  .cards-list .card-media,.cards-list .card-noimage{min-height:112px!important;height:100%!important}
+  .cards-list .card-body{padding:10px!important;min-height:112px!important}
+  .cards-list .card-meta{font-size:8px!important}
+  .cards-list .card-body h2{font-size:13px!important;line-height:1.25!important;margin:6px 0 4px!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+  .cards-list .card-body>p{font-size:10px!important;line-height:1.35!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+  .cards-list .card-actions{margin-top:8px!important;padding-top:7px!important;gap:5px!important}
+  .cards-list .card-actions button{font-size:10px!important}
+  .cards-list .admin-actions{margin-top:5px!important;padding-top:6px!important}
+}
