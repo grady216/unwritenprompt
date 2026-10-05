@@ -468,3 +468,29 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
     flex:0 0 auto!important;
   }
 }
+
+
+/* Definitive mobile action layout */
+@media(max-width:560px){
+  .cards-medium .card-actions,
+  .cards-list .card-actions{
+    display:grid!important;
+    grid-template-columns:auto 1fr auto auto auto!important;
+    align-items:center!important;
+    gap:10px!important;
+  }
+  .cards-medium .card-actions .action-spacer,
+  .cards-list .card-actions .action-spacer{display:block!important;min-width:0!important}
+  .cards-medium .card-actions .action-copy,
+  .cards-list .card-actions .action-copy,
+  .cards-medium .card-actions .action-publish,
+  .cards-list .card-actions .action-publish,
+  .cards-medium .card-actions .action-view,
+  .cards-list .card-actions .action-view,
+  .cards-medium .card-actions .action-delete,
+  .cards-list .card-actions .action-delete{
+    margin:0!important;
+    width:auto!important;
+    white-space:nowrap!important;
+  }
+}
