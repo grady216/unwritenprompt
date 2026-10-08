@@ -573,3 +573,11 @@ aside .brand-logo-name{flex:0 0 auto;display:block;width:100%;text-align:center;
 .image-workspace .image-canvas-stage canvas{display:block;width:100%;height:auto;max-height:none;aspect-ratio:16/9;background:#000;border:0;outline:1px solid #65705f;box-shadow:0 8px 24px #0005}
 .image-workspace .image-canvas-stage canvas[width="1080"]{width:min(100%,337.5px);aspect-ratio:9/16}
 @media(max-width:800px){.image-workspace .image-canvas-stage{min-height:0;padding:16px}}
+
+/* Live output preview fits its panel and retains the selected canvas ratio. */
+.image-workspace .image-reference-preview{position:relative;min-height:0;padding:12px;background:#1b1e1b}
+.image-workspace .image-reference-preview canvas{display:block;width:100%;height:auto;max-height:none;background:#000;outline:1px solid #65705f;aspect-ratio:16/9}
+.image-workspace .image-reference-preview canvas[width="1080"]{width:min(100%,225px);aspect-ratio:9/16}
+.image-workspace .image-preview-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:12px}
+.image-workspace .image-preview-empty p{margin:0}
+@media(max-width:800px){.image-workspace .image-preview-panel{width:100%;box-sizing:border-box}.image-workspace .image-reference-preview canvas{width:min(100%,640px)}}
