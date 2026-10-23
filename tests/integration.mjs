@@ -26,6 +26,8 @@ try{
  assert.equal((await request('/api/auth',{cookie:user.cookie,body:{action:'profile',email:'changed@example.com',username:'tester'}})).status,403);
  assert.equal(home.headers.get('x-content-type-options'),'nosniff');
  assert.equal(home.headers.get('x-frame-options'),'DENY');
+ assert.match(home.headers.get('content-security-policy')||'',/object-src 'none'/);
+ assert.equal(home.headers.get('content-security-policy-report-only'),null);
  assert.equal((await request('/api/auth',{body:{...auth('login','user@example.com'),password:'incorrect password 123'}})).status,401);
  const admin=await request('/api/auth',{body:auth('bootstrap','admin@example.com',{setupToken})});assert.equal(admin.status,200);assert.equal((await request('/api/auth',{body:auth('bootstrap','owner2@example.com',{setupToken})})).status,409);
  let data=(await request('/api/studio',{cookie:user.cookie})).data;const userId=data.user.id;assert.equal(data.user.role,'user');assert.equal('password_hash' in data.user,false);assert.equal('users' in data,false);
