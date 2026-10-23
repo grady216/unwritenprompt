@@ -23,6 +23,9 @@ try{
  assert.equal((await request('/api/auth',{body:auth('register','user@example.com'),origin:'https://evil.test'})).status,403);
  const user=await request('/api/auth',{body:auth('register','user@example.com')});assert.equal(user.status,200);assert.match(user.headers.get('set-cookie'),/HttpOnly/i);assert.match(user.headers.get('set-cookie'),/Secure/i);assert.match(user.headers.get('set-cookie'),/SameSite=lax/i);
  const other=await request('/api/auth',{body:auth('register','other@example.com')});assert.equal(other.status,200);
+ assert.equal((await request('/api/auth',{cookie:user.cookie,body:{action:'profile',email:'changed@example.com',username:'tester'}})).status,403);
+ assert.equal(home.headers.get('x-content-type-options'),'nosniff');
+ assert.equal(home.headers.get('x-frame-options'),'DENY');
  assert.equal((await request('/api/auth',{body:{...auth('login','user@example.com'),password:'incorrect password 123'}})).status,401);
  const admin=await request('/api/auth',{body:auth('bootstrap','admin@example.com',{setupToken})});assert.equal(admin.status,200);assert.equal((await request('/api/auth',{body:auth('bootstrap','owner2@example.com',{setupToken})})).status,409);
  let data=(await request('/api/studio',{cookie:user.cookie})).data;const userId=data.user.id;assert.equal(data.user.role,'user');assert.equal('password_hash' in data.user,false);assert.equal('users' in data,false);
