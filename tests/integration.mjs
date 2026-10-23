@@ -14,7 +14,7 @@ try{
  await db.query(`CREATE DATABASE \`${dbName}\` CHARACTER SET utf8mb4`);await db.query(`USE \`${dbName}\``);
  for(const sql of (await readFile('db/schema.sql','utf8')).split(';').map(s=>s.replace(/^--.*$/gm,'').trim()).filter(Boolean))await db.query(sql);
  const listener=createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));const base=`http://127.0.0.1:${port}`,setupToken=randomUUID()+randomUUID();
- child=spawn(process.execPath,['scripts/start.mjs'],{env:{...process.env,PORT:String(port),APP_HOST:'127.0.0.1',APP_URL:base,DB_HOST:config.host,DB_PORT:String(config.port),DB_USER:config.user,DB_PASSWORD:config.password,DB_NAME:dbName,DB_SSL:'false',ADMIN_SETUP_TOKEN:setupToken,OPENAI_API_KEY:'test-fixture-not-a-real-key',NODE_OPTIONS:`--import ${resolve('tests/fake-provider.mjs')}`},stdio:['ignore','pipe','pipe']});
+ child=spawn(process.execPath,['scripts/start.mjs'],{env:{...process.env,PORT:String(port),APP_HOST:'127.0.0.1',APP_URL:base,DB_HOST:config.host,DB_PORT:String(config.port),DB_USER:config.user,DB_PASSWORD:config.password,DB_NAME:dbName,DB_SSL:'false',ADMIN_SETUP_TOKEN:setupToken,GEMINI_API_KEY:'test-fixture-not-a-real-key',NODE_OPTIONS:`--import ${resolve('tests/fake-provider.mjs')}`},stdio:['ignore','pipe','pipe']});
  let logs='';child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);
  for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break}catch{}if(child.exitCode!==null)throw Error('Test server exited: '+logs);if(i===99)throw Error('Test server did not start: '+logs);await new Promise(r=>setTimeout(r,100))}
  async function request(path,{body,cookie,origin=base}={}){const response=await fetch(base+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json',origin}:{}),...(cookie?{cookie}:{})},body:body?JSON.stringify(body):undefined});const type=response.headers.get('content-type')||'';const data=type.includes('application/json')?await response.json():await response.text();return {status:response.status,data,cookie:response.headers.get('set-cookie')?.split(';')[0],headers:response.headers};}
@@ -39,11 +39,11 @@ try{
  assert.equal((await request('/api/studio',{cookie:admin.cookie,body:{action:'feature',id:promptId,value:true}})).status,200);
  assert.equal((await request('/api/studio?type=gallery',{cookie:other.cookie})).data.prompts[0].featured,1);
  assert.equal((await request('/api/studio',{cookie:admin.cookie,body:{action:'user',id:userId,quota:1,banned:false}})).status,200);
- const generation={action:'generate',frames:['data:image/jpeg;base64,/9j/2Q=='],title:'Test frame',notes:''};
+ const generation={action:'generate',frames:['data:image/webp;base64,UklGRgQAAABXRUJQ'],title:'Test frame',notes:''};
  assert.equal((await request('/api/studio',{cookie:user.cookie,body:{...generation,frames:['invalid']}})).status,400);
  const simultaneous=await Promise.all([request('/api/studio',{cookie:user.cookie,body:generation}),request('/api/studio',{cookie:user.cookie,body:generation})]);assert.deepEqual(simultaneous.map(r=>r.status).sort(),[200,429]);
  data=(await request('/api/studio',{cookie:user.cookie})).data;assert.equal(data.used,1);const generated=data.prompts.find(p=>p.category==='Generated');assert.ok(generated?.media);
- const media=await request('/api/studio?type=media&id='+generated.media,{cookie:user.cookie});assert.equal(media.status,200);assert.equal(media.headers.get('content-type'),'image/jpeg');assert.equal((await request('/api/studio?type=media&id='+generated.media,{cookie:other.cookie})).status,404);
+ const media=await request('/api/studio?type=media&id='+generated.media,{cookie:user.cookie});assert.equal(media.status,200);assert.equal(media.headers.get('content-type'),'image/webp');assert.equal((await request('/api/studio?type=media&id='+generated.media,{cookie:other.cookie})).status,404);
  await request('/api/studio',{cookie:admin.cookie,body:{action:'publish',id:generated.id,value:true}});assert.equal((await request('/api/studio?type=media&id='+generated.media,{cookie:other.cookie})).status,200);
  await request('/api/studio',{cookie:admin.cookie,body:{action:'user',id:userId,quota:3,banned:false}});
  assert.equal((await request('/api/studio',{cookie:user.cookie,body:{...generation,notes:'TEST_PROVIDER_FAILURE'}})).status,502);
