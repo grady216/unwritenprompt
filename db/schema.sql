@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS activity (
  status VARCHAR(20) NOT NULL,
  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  INDEX idx_activity_owner_created(owner,created),
+ INDEX idx_activity_generation_capacity(action,status,created),
  FOREIGN KEY(owner) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS rate_limits (
