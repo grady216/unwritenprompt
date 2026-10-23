@@ -48,14 +48,18 @@ export async function GET(request:Request){
   if(profile.sub!==claims.sub)return fail(request,'google_profile');
   const email=typeof profile.email==='string'?profile.email.trim().toLowerCase():'';
   if(!profile.email_verified||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return fail(request,'google_email');
-  let [user]=await rows<{id:string;banned:number}>('SELECT id,banned FROM users WHERE email=?',[email]);
+  // Google identity is keyed by its immutable subject, not by a potentially reassigned email.
+  let [user]=await rows<{id:string;banned:number}>('SELECT id,banned FROM users WHERE google_sub=?',[claims.sub]);
   if(user?.banned)return fail(request,'suspended');
   let id=user?.id;
   if(!id){
+    const [existing]=await rows<{id:string}>('SELECT id FROM users WHERE email=?',[email]);
+    // Never silently merge a Google login into a password-based account.
+    if(existing)return fail(request,'google_link_required');
     id=randomUUID();
     const placeholder=await hashPassword(token()+token());
-    try{await run('INSERT INTO users(id,email,password_hash) VALUES(?,?,?)',[id,email,placeholder]);}
-    catch(e){if((e as any).code==='ER_DUP_ENTRY'){[user]=await rows<{id:string;banned:number}>('SELECT id,banned FROM users WHERE email=?',[email]);if(!user||user.banned)return fail(request,'suspended');id=user.id;}else throw e;}
+    try{await run('INSERT INTO users(id,email,password_hash,google_sub) VALUES(?,?,?,?)',[id,email,placeholder,claims.sub]);}
+    catch(e){if((e as any).code==='ER_DUP_ENTRY')return fail(request,'google_link_required');throw e;}
   }
   const session=await createSession(id);
   const response=NextResponse.redirect(new URL('/',appUrl));
