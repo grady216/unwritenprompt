@@ -45,8 +45,8 @@ Alternatively, with Node.js shell access and the database environment variables 
 | `DB_USER` | Full database username. |
 | `DB_PASSWORD` | Database password. |
 | `DB_SSL` | `false` for the usual local Hostinger database; use `true` if your database requires a trusted TLS connection. |
-| `GEMINI_API_KEY` | Your OpenAI project API key. Keep it server-side. |
-| `GEMINI_MODEL` | `gemini-3.8-flash`, or another Responses API model with image input supported by your API project. |
+| `GEMINI_API_KEY` | Your Google Gemini API key. Keep it server-side. |
+| `GEMINI_MODEL` | `gemini-3.8-flash`, or another Gemini model supporting image input. |
 | `ADMIN_SETUP_TOKEN` | A private random token of at least 32 characters, generated below. |
 
 Generate the administrator setup token in your VS Code terminal:
@@ -126,3 +126,13 @@ Validated with Node.js 24 and MariaDB 10.11: production build/assets, registrati
 - Google sign-in requires `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `APP_URL`. ID tokens are signature-verified against Google's public keys.
 - Run `pnpm audit --prod`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before deploying. The integration suite requires a disposable MySQL database.
 - Account email changes remain disabled until verified-email confirmation is implemented.
+
+
+## Security and operational controls
+
+- Configure an edge/WAF rate limit for `/api/auth` registration traffic. The app uses per-email throttling and a high global registration safety ceiling; it intentionally does not trust caller-controlled forwarded IP headers.
+- Keep `/setup` restricted during initial provisioning, use a high-entropy `ADMIN_SETUP_TOKEN`, and remove the token after setup.
+- AI generation allows two concurrent jobs per user and 20 pending jobs globally, with bounded provider retries. Configure provider billing limits and monitor generation activity.
+- HTTPS deployments enable HSTS. The initial Content Security Policy is report-only; review violations and deploy a tested enforcing CSP before considering it complete.
+- Existing databases should add the activity index: `ALTER TABLE activity ADD INDEX idx_activity_generation_capacity(action,status,created);` (check for an existing index first).
+- CI now runs MySQL-backed integration tests with a deterministic Gemini fixture.
