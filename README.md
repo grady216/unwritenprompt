@@ -133,7 +133,7 @@ Validated with Node.js 24 and MariaDB 10.11: production build/assets, registrati
 - Configure an edge/WAF rate limit for `/api/auth` registration traffic. The app uses per-email throttling and a high global registration safety ceiling; it intentionally does not trust caller-controlled forwarded IP headers.
 - Keep `/setup` restricted during initial provisioning, use a high-entropy `ADMIN_SETUP_TOKEN`, and remove the token after setup.
 - AI generation allows two concurrent jobs per user and 20 pending jobs globally, with bounded provider retries. Configure provider billing limits and monitor generation activity.
-- HTTPS deployments enable HSTS. The initial Content Security Policy is report-only; review violations and deploy a tested enforcing CSP before considering it complete.
+- HTTPS deployments enable HSTS. The Content Security Policy enforces structural directives; script/style restrictions still require a browser-tested rollout.
 - Existing databases should add the activity index: `ALTER TABLE activity ADD INDEX idx_activity_generation_capacity(action,status,created);` (check for an existing index first).
 - CI now runs MySQL-backed integration tests with a deterministic Gemini fixture.
 
@@ -147,4 +147,4 @@ ALTER TABLE users ADD COLUMN google_sub VARCHAR(255) NULL UNIQUE;
 
 New Google accounts bind to Google's immutable subject identifier. For security, Google sign-in no longer silently takes over an existing email/password account, including accounts that previously used automatic email matching. Those users must continue with their existing password until an explicit account-linking flow is implemented. Back up the database before migration.
 
-The application-wide registration limit is 300 attempts per 15 minutes, **not** a replacement for a trusted edge WAF rule. Configure WAF/IP-based rate limits and provider spending budgets in the hosting and AI provider dashboards; neither can be verified or provisioned from repository code alone. The CSP remains report-only until its impact on Next.js inline scripts and styles has been tested in a real browser.
+The application-wide registration limit is 300 attempts per 15 minutes, **not** a replacement for a trusted edge WAF rule. Configure WAF/IP-based rate limits and provider spending budgets in the hosting and AI provider dashboards; neither can be verified or provisioned from repository code alone. The CSP enforces safe structural directives (object-src, base-uri, frame-ancestors, form-action). Script/style restrictions require browser validation before enforcement.
