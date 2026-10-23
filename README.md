@@ -45,8 +45,8 @@ Alternatively, with Node.js shell access and the database environment variables 
 | `DB_USER` | Full database username. |
 | `DB_PASSWORD` | Database password. |
 | `DB_SSL` | `false` for the usual local Hostinger database; use `true` if your database requires a trusted TLS connection. |
-| `OPENAI_API_KEY` | Your OpenAI project API key. Keep it server-side. |
-| `OPENAI_MODEL` | `gpt-4.1-mini`, or another Responses API model with image input supported by your API project. |
+| `GEMINI_API_KEY` | Your OpenAI project API key. Keep it server-side. |
+| `GEMINI_MODEL` | `gemini-3.8-flash`, or another Responses API model with image input supported by your API project. |
 | `ADMIN_SETUP_TOKEN` | A private random token of at least 32 characters, generated below. |
 
 Generate the administrator setup token in your VS Code terminal:
@@ -63,15 +63,15 @@ Visit `https://YOUR-ACTUAL-SITE/setup`. Enter your email, a password of 12–128
 
 Setup runs once and is then locked in the database. Remove `ADMIN_SETUP_TOKEN` from hosting variables and redeploy after setup is complete.
 
-Ordinary users register at `/signin`. Passwords use salted scrypt hashes, and sessions use opaque tokens stored as hashes in MySQL, with HttpOnly secure cookies in production. The administrator can publish/feature prompts, change member quotas, and suspend accounts. Suspension revokes existing sessions. There is no email verification or password reset flow in this release; keep your administrator password safely.
+Ordinary users register at `/signin`. Passwords use salted scrypt hashes, and sessions use opaque tokens stored as hashes in MySQL, with HttpOnly secure cookies in production. The administrator can publish/feature prompts, change member quotas, and suspend accounts. Suspension revokes existing sessions. Email changes are disabled until address verification is implemented. There is no password reset flow in this release; keep your administrator password safely.
 
 ## Local development in VS Code
 
-Install Node.js 22.13 or newer and pnpm 11.25.0. Enable Corepack if pnpm is not installed:
+Install Node.js 22.13 or newer and pnpm 10.17.1. Enable Corepack if pnpm is not installed:
 
 ```bash
 corepack enable
-corepack prepare pnpm@11.25.0 --activate
+corepack prepare pnpm@10.17.1 --activate
 pnpm install --frozen-lockfile
 ```
 
@@ -86,11 +86,11 @@ Open `http://localhost:3000`. For a local production check, run `pnpm build` the
 ## Workflow and storage
 
 - Choose an image or a video under 50 MB. Videos are limited to two minutes.
-- The browser resizes images to a maximum edge of 1400 pixels and samples five JPEG frames from videos. It does not send the original video or analyze audio.
-- Generation sends reference frames and optional creative direction to the OpenAI Responses API. A real API key and sufficient API billing/access are required.
-- Saved prompts and the first JPEG reference frame are stored in MySQL. The original video is not archived.
+- The browser resizes images to a maximum edge of 1400 pixels and samples five WebP frames from videos. It does not send the original video or analyze audio.
+- Generation sends reference frames and optional creative direction to the Google Gemini API. A real API key and sufficient API billing/access are required.
+- Saved prompts and the selected WebP reference frame are stored in MySQL. The original video is not archived.
 - Prompts remain private until an administrator publishes them to the signed-in gallery.
-- Daily generation limits reset at 00:00 UTC. Reserved attempts, including provider failures, count toward the quota. Reservations are atomic so simultaneous requests cannot exceed a member's limit.
+- Daily generation limits reset at 00:00 UTC. Successful and pending attempts count toward the quota; failed attempts do not. At most two recent generations may run concurrently per account. Reservations are atomic so simultaneous requests cannot exceed a member's limit.
 - Views show the latest 200 prompts/members and the latest 100 activity events; dashboard totals count all records.
 - Existing accounts, prompts and media in the original Cloudflare version are not migrated by this package.
 
@@ -108,14 +108,21 @@ The integration test requires a local MySQL/MariaDB server and a database user a
 MYSQL_TEST_HOST=127.0.0.1 MYSQL_TEST_PORT=3306 MYSQL_TEST_USER=YOUR_TEST_USER MYSQL_TEST_PASSWORD=YOUR_TEST_PASSWORD pnpm test:integration
 ```
 
-Validated with Node.js 24 and MariaDB 10.11: production build/assets, registration/login/logout, CSRF rejection, one-time admin setup, private CRUD/media permissions, gallery publication, quota concurrency, failed provider handling, suspension/session revocation, and authentication rate limits. A live OpenAI request and an actual Hostinger deployment still need your account credentials and hosting environment.
+Validated with Node.js 24 and MariaDB 10.11: production build/assets, registration/login/logout, CSRF rejection, one-time admin setup, private CRUD/media permissions, gallery publication, quota concurrency, failed provider handling, suspension/session revocation, and authentication rate limits. A live Gemini request and an actual Hostinger deployment still need your account credentials and hosting environment.
 
 ## Troubleshooting
 
 - **Framework preset:** Choose **Next.js** for this package.
 - **Database setup error:** Check the full database name/user, password/host, and that `db/schema.sql` was imported.
 - **Invalid request origin:** `APP_URL` must match the exact scheme and hostname in your browser; `www` and non-`www` differ. Restart after changing it.
-- **AI setup required:** Add `OPENAI_API_KEY` to the hosting environment and restart.
+- **AI setup required:** Add `GEMINI_API_KEY` to the hosting environment and restart.
 - **AI provider error:** Check API billing, key permissions, and model access.
 - **Administrator setup disabled:** Configure a private `ADMIN_SETUP_TOKEN` of at least 32 characters before first setup.
 - **Standalone build missing:** Run the build command before the start command.
+
+## Security deployment notes
+
+- Authentication rate limits are enforced per email with a high global safety ceiling. Do not trust forwarded client-IP headers unless your hosting reverse proxy explicitly overwrites them.
+- Google sign-in requires `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `APP_URL`. ID tokens are signature-verified against Google's public keys.
+- Run `pnpm audit --prod`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before deploying. The integration suite requires a disposable MySQL database.
+- Account email changes remain disabled until verified-email confirmation is implemented.
