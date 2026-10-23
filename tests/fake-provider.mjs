@@ -1,11 +1,13 @@
-// Imported only by the integration test process. Never imported by the app.
+// Deterministic provider fixture; never calls a paid AI API.
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async(input,options)=>{
- if(String(input)==='https://api.openai.com/v1/responses'){
+ const url=String(input);
+ if(url.startsWith('https://generativelanguage.googleapis.com/')){
   const body=JSON.parse(options.body);
+  const notes=body.contents?.[0]?.parts?.[0]?.text||'';
   await new Promise(resolve=>setTimeout(resolve,200));
-  if(body.input[0].content[0].text.includes('TEST_PROVIDER_FAILURE'))return new Response('{}',{status:500});
-  return Response.json({output:[{content:[{type:'output_text',text:'Subject: Test reference\nFull prompt: A deterministic integration fixture.'}]}]});
+  if(notes.includes('TEST_PROVIDER_FAILURE'))return Response.json({error:{message:'fixture failure'}},{status:400});
+  return Response.json({candidates:[{content:{parts:[{text:'Subject: Test reference\\nFull prompt: A deterministic integration fixture.'}]}}]});
  }
  return originalFetch(input,options);
 };
