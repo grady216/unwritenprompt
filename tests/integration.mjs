@@ -32,7 +32,9 @@ try{
  const saved=await request('/api/studio',{cookie:user.cookie,body:{action:'save',title:'Private prompt',content:'A studio product image',category:'Product'}});assert.equal(saved.status,200);const promptId=saved.data.id;
  assert.equal((await request('/api/studio',{cookie:other.cookie,body:{action:'edit',id:promptId,title:'Hijack',content:'No'}})).status,404);
  assert.equal((await request('/api/studio',{cookie:other.cookie,body:{action:'delete',id:promptId}})).status,404);
- assert.equal((await request('/api/studio',{cookie:user.cookie,body:{action:'publish',id:promptId,value:true}})).status,403);
+ assert.equal((await request('/api/studio',{cookie:other.cookie,body:{action:'publish',id:promptId,value:true}})).status,404);
+  assert.equal((await request('/api/studio',{cookie:user.cookie,body:{action:'publish',id:promptId,value:true}})).status,200);
+  assert.equal((await request('/api/studio',{cookie:user.cookie,body:{action:'publish',id:promptId,value:false}})).status,200);
  assert.equal((await request('/api/studio?type=gallery',{cookie:other.cookie})).data.prompts.length,0);
  assert.equal((await request('/api/studio',{cookie:user.cookie,body:{action:'edit',id:promptId,title:'Edited title',content:'Updated content',category:'Product'}})).status,200);
  assert.equal((await request('/api/studio',{cookie:admin.cookie,body:{action:'publish',id:promptId,value:true}})).status,200);
