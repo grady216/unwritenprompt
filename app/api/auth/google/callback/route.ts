@@ -17,6 +17,7 @@ export async function GET(request:Request){
   jar.delete('google_oauth_state');jar.delete('google_oauth_nonce');
   if(!code||!state||!expectedState||!expectedNonce||!secretMatches(state,expectedState))return fail(request,'google_state');
   const redirectUri=new URL('/api/auth/google/callback',appUrl).toString();
+  try {
   const tokenResponse=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:clientId,client_secret:clientSecret,redirect_uri:redirectUri,grant_type:'authorization_code'}),signal:AbortSignal.timeout(10000),cache:'no-store'});
   if(!tokenResponse.ok)return fail(request,'google_exchange');
   const oauth:any=await tokenResponse.json();
@@ -65,4 +66,8 @@ export async function GET(request:Request){
   const response=NextResponse.redirect(new URL('/',appUrl));
   response.cookies.set(sessionCookie,session,cookieOptions());
   return response;
+  } catch (error) {
+    console.error('Google OAuth callback failed:', error instanceof Error ? {name:error.name,code:(error as any).code} : {});
+    return fail(request,'google_unavailable');
+  }
 }
