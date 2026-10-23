@@ -3,7 +3,7 @@ import {cookies} from 'next/headers';
 import {randomUUID,createPublicKey,verify as verifySignature} from 'node:crypto';
 import {rows,run} from '../../../../../lib/database';
 import {createSession,sessionCookie,cookieOptions} from '../../../../../lib/auth';
-import {digest,hashPassword,secretMatches,token} from '../../../../../lib/security';
+import {hashPassword,secretMatches,token} from '../../../../../lib/security';
 
 export const runtime='nodejs';
 
@@ -17,7 +17,7 @@ export async function GET(request:Request){
   jar.delete('google_oauth_state');jar.delete('google_oauth_nonce');
   if(!code||!state||!expectedState||!expectedNonce||!secretMatches(state,expectedState))return fail(request,'google_state');
   const redirectUri=new URL('/api/auth/google/callback',appUrl).toString();
-  const tokenResponse=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:clientId,client_secret:clientSecret,redirect_uri:redirectUri,grant_type:'authorization_code'}),cache:'no-store'});
+  const tokenResponse=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:clientId,client_secret:clientSecret,redirect_uri:redirectUri,grant_type:'authorization_code'}),signal:AbortSignal.timeout(10000),cache:'no-store'});
   if(!tokenResponse.ok)return fail(request,'google_exchange');
   const oauth:any=await tokenResponse.json();
   if(typeof oauth.id_token!=='string'||typeof oauth.access_token!=='string')return fail(request,'google_token');
@@ -41,8 +41,8 @@ export async function GET(request:Request){
   }catch{return fail(request,'google_token')}
   if(!verified)return fail(request,'google_token');
   if(claims.iss!=='https://accounts.google.com'&&claims.iss!=='accounts.google.com')return fail(request,'google_token');
-  if(claims.aud!==clientId||claims.nonce!==expectedNonce||typeof claims.sub!=='string'||!claims.sub||typeof claims.exp!=='number'||claims.exp*1000<=Date.now()||typeof claims.iat!=='number'||claims.iat*1000>Date.now()+60000)return fail(request,'google_token');
-  const infoResponse=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:`Bearer ${oauth.access_token}`},cache:'no-store'});
+  if(claims.aud!==clientId||claims.nonce!==expectedNonce||typeof claims.sub!=='string'||!claims.sub||typeof claims.exp!=='number'||claims.exp*1000<=Date.now()||typeof claims.iat!=='number'||claims.iat*1000>Date.now()+60000||claims.iat*1000<Date.now()-86400000)return fail(request,'google_token');
+  const infoResponse=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:`Bearer ${oauth.access_token}`},signal:AbortSignal.timeout(10000),cache:'no-store'});
   if(!infoResponse.ok)return fail(request,'google_profile');
   const profile:any=await infoResponse.json();
   if(profile.sub!==claims.sub)return fail(request,'google_profile');
