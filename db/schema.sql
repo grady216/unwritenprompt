@@ -2,6 +2,7 @@
 CREATE TABLE IF NOT EXISTS users (
  id VARCHAR(36) PRIMARY KEY,
  email VARCHAR(254) NOT NULL UNIQUE,
+ google_sub VARCHAR(255) NULL UNIQUE,
  username VARCHAR(30) NULL UNIQUE,
  avatar MEDIUMTEXT NULL,
  password_hash VARCHAR(200) NOT NULL,
@@ -40,6 +41,7 @@ CREATE TABLE IF NOT EXISTS activity (
  status VARCHAR(20) NOT NULL,
  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  INDEX idx_activity_owner_created(owner,created),
+ INDEX idx_activity_generation_capacity(action,status,created),
  FOREIGN KEY(owner) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS rate_limits (
