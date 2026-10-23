@@ -136,3 +136,15 @@ Validated with Node.js 24 and MariaDB 10.11: production build/assets, registrati
 - HTTPS deployments enable HSTS. The initial Content Security Policy is report-only; review violations and deploy a tested enforcing CSP before considering it complete.
 - Existing databases should add the activity index: `ALTER TABLE activity ADD INDEX idx_activity_generation_capacity(action,status,created);` (check for an existing index first).
 - CI now runs MySQL-backed integration tests with a deterministic Gemini fixture.
+
+### Existing database migration and Google sign-in policy
+
+Before deploying this branch to an existing database, run once:
+
+```sql
+ALTER TABLE users ADD COLUMN google_sub VARCHAR(255) NULL UNIQUE;
+```
+
+New Google accounts bind to Google's immutable subject identifier. For security, Google sign-in no longer silently takes over an existing email/password account, including accounts that previously used automatic email matching. Those users must continue with their existing password until an explicit account-linking flow is implemented. Back up the database before migration.
+
+The application-wide registration limit is 300 attempts per 15 minutes, **not** a replacement for a trusted edge WAF rule. Configure WAF/IP-based rate limits and provider spending budgets in the hosting and AI provider dashboards; neither can be verified or provisioned from repository code alone. The CSP remains report-only until its impact on Next.js inline scripts and styles has been tested in a real browser.
